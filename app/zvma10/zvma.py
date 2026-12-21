@@ -22,7 +22,7 @@ from requests import Request, Session
 from .version import VERSION
 
 class zvmsite:
-    def __init__(self, host, username=None, password=None, port: int = 443, verify_ssl: bool = False, client_id="zerto-client", client_secret=None, grant_type="password", loglevel="debug", logger=None, stats: bool = True) -> None:
+    def __init__(self, host, username=None, password=None, port: int = 443, verify_ssl: bool = False, client_id="zerto-client", client_secret=None, grant_type=None, loglevel="debug", logger=None, stats: bool = True) -> None:
         self.stats = stats
         self.host = host
         self.port = port
@@ -37,7 +37,10 @@ class zvmsite:
 
         self.client_id = client_id
         self.client_secret = client_secret
-        self.grant_type = grant_type
+        if grant_type is None:
+            self.grant_type = "client_credentials" if client_secret else "password"
+        else:
+            self.grant_type = grant_type
 
         self.__auththread__ = None
         self.__version__ = VERSION
@@ -140,7 +143,7 @@ class zvmsite:
         self.log.addHandler(log_handler)
 
     def __redact__(self, data) -> str:
-        sensitive_keys = ["password", "secret", "token"]  # Add any other keys that need redaction
+        sensitive_keys = ["password", "secret", "client_secret", "token"]  # Add any other keys that need redaction
         redacted_data = {}
 
         for key, value in data.items():
