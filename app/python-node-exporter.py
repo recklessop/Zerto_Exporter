@@ -29,7 +29,8 @@ zvm_port = os.environ.get('ZVM_PORT', '443')
 zvm_username = os.environ.get('ZVM_USERNAME', 'admin')
 zvm_password = os.environ.get('ZVM_PASSWORD', 'Zertodata987!')
 client_id = os.environ.get('CLIENT_ID', 'zerto-client')
-client_secret = os.environ.get('CLIENT_SECRET', 'fcYMFuA5TkIUwp6b3hDUxim0f32z8erk')
+client_secret = os.environ.get('CLIENT_SECRET') or None
+grant_type = "client_credentials" if client_secret else "password"
 scrape_speed = int(os.environ.get('SCRAPE_SPEED', 30))
 api_timeout = int(os.environ.get('API_TIMEOUT', 5))
 LOGLEVEL = os.environ.get('LOGLEVEL', 'DEBUG').upper()
@@ -582,7 +583,7 @@ log.setLevel(LOGLEVEL)
 log.addHandler(log_handler)
 log.info(f"Zerto-Node-Exporter - Version {version}")
 log.info(f"Log Level: {LOGLEVEL}")
-log.debug("Running with Variables:\nVerify SSL: " + str(verifySSL) + "\nZVM Host: " + zvm_url + "\nZVM Port: " + zvm_port + "\nClient-Id: " + client_id + "\nClient Secret: " + client_secret)
+log.debug(f"Running with Variables:\nVerify SSL: {verifySSL}\nZVM Host: {zvm_url}\nZVM Port: {zvm_port}\nGrant Type: {grant_type}\nClient-Id: {client_id}\nClient Secret: {'********' if client_secret else 'Not Set'}")
 
 # Initialize zvmsite instance
 zvm_instance = zvmsite(
@@ -592,6 +593,7 @@ zvm_instance = zvmsite(
     password=zvm_password,
     client_id=client_id,
     client_secret=client_secret,
+    grant_type=grant_type,
     loglevel=LOGLEVEL,
     logger=log,
     stats=(DISABLE_STATS != "TRUE")
